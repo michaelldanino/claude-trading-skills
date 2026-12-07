@@ -2546,7 +2546,7 @@ skills:
   operational_role:
     type: standalone
     rationale: Alert-only intraday watchlist monitor; connects to IBKR read-only and never submits orders, so it is not a workflow step.
-  summary: Scan a US watchlist on completed 5-minute bars for opening-range, high-of-day and VWAP-reclaim long setups with RVOL, stop-width and daily-cap guards; report and optionally alert via Telegram. Never places orders.
+  summary: Scan a US watchlist on completed 5-minute bars for opening-range, high-of-day and VWAP-reclaim long setups with RVOL, stop-width and daily-cap guards; report and optionally alert via Telegram, and backtest the same rules on history. Never places orders.
   timeframe: event-driven
   difficulty: advanced
   integrations:
@@ -2579,4 +2579,5 @@ skills:
   - intraday_alerts_json
   - intraday_alerts_markdown
   - telegram_alerts
+  - intraday_backtest_report
   workflows: []

@@ -1,6 +1,6 @@
 ---
 name: intraday-momentum-scanner
-description: Scan a US stock watchlist on completed 5-minute bars for long day-trading setups (opening-range breakout, high-of-day breakout, VWAP reclaim) with relative-volume, stop-width and daily-cap guards, then report and optionally send Telegram alerts. Data from Interactive Brokers (TWS / IB Gateway, read-only) or free Yahoo data. Alert only; never places orders.
+description: Scan a US stock watchlist on completed 5-minute bars for long day-trading setups (opening-range breakout, high-of-day breakout, VWAP reclaim) with relative-volume, stop-width and daily-cap guards, then report, optionally send Telegram alerts, and backtest the same rules on history. Data from Interactive Brokers (TWS / IB Gateway, read-only) or free Yahoo data. Alert only; never places orders.
 ---
 
 # Intraday Momentum Scanner
@@ -54,6 +54,19 @@ Do not use it to execute trades, for short setups, or for pre/post-market sessio
 
 6. Treat each alert as a prompt to look, not a trade. Check the live quote and spread, confirm the setup on the chart, and size with `position-sizer` if a different risk model is wanted. Log taken trades in `trader-memory-core`.
 
+## Backtest Before Trusting Alerts
+
+Replay history with the same rules and limits, then simulate next-bar-open entries with stop, target and end-of-day exits after costs:
+
+```bash
+python3 skills/intraday-momentum-scanner/scripts/backtest_scanner.py \
+  --watchlist my_watchlist.txt --days 59 --market-filter SPY
+python3 skills/intraday-momentum-scanner/scripts/backtest_scanner.py \
+  --provider ibkr --watchlist my_watchlist.txt --days 180
+```
+
+Report expectancy in R, win rate, profit factor and drawdown overall, by setup and by hour, plus the verdict (`INSUFFICIENT_SAMPLE`, `PROMISING`, `MARGINAL`, `NO_EDGE`). Never present a backtest as a forecast. See [backtest notes](references/backtest.md) for the trade model and how to avoid overfitting.
+
 ## Setup Rules
 
 Read [setup rules](references/setup-rules.md) for exact definitions. In short, all three require a fresh cross on the latest completed bar, a close above session VWAP, a close in the upper half of the bar, RVOL at or above `--min-rvol` (default 1.5) and a stop no wider than `--max-stop-atr` (default 0.6) times the 14-day ATR.
@@ -82,6 +95,7 @@ Read [setup rules](references/setup-rules.md) for exact definitions. In short, a
 - stdout: one summary line per scan plus each new alert.
 - `reports/intraday_scanner_<date>.json`: every scan with alerts, suppressed signals and their reasons, per-symbol statuses (`signal`, `rejected`, `no_signal`, `waiting`, `filtered`, `stale`, `insufficient_data`, `no_data`).
 - `reports/intraday_scanner_<date>.md`: the day's alert table.
+- `reports/intraday_backtest_<first>_<last>.{json,md}`: backtest summary and every simulated trade.
 - `state/intraday_scanner/alerts_<date>.json`: the de-duplication ledger.
 
 Exit codes: 0 success, 1 input or provider error, 2 missing optional dependency.
@@ -90,5 +104,6 @@ Exit codes: 0 success, 1 input or provider error, 2 missing optional dependency.
 
 - [Setup rules and limitations](references/setup-rules.md)
 - [IBKR and Telegram setup](references/ibkr-setup.md)
-- `scripts/intraday_scanner.py` — CLI; `scripts/ims_core.py` — pure rule engine
+- [Backtest model and limits](references/backtest.md)
+- `scripts/intraday_scanner.py` — live CLI; `scripts/backtest_scanner.py` — historical replay; `scripts/ims_core.py` — pure rule engine
 - `assets/watchlist_example.txt` — starter watchlist

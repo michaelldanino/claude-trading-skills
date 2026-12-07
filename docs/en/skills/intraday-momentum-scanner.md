@@ -12,7 +12,7 @@ generated: true
 # Intraday Momentum Scanner
 {: .no_toc }
 
-Scan a US stock watchlist on completed 5-minute bars for long day-trading setups (opening-range breakout, high-of-day breakout, VWAP reclaim) with relative-volume, stop-width and daily-cap guards, then report and optionally send Telegram alerts. Data from Interactive Brokers (TWS / IB Gateway, read-only) or free Yahoo data. Alert only; never places orders.
+Scan a US stock watchlist on completed 5-minute bars for long day-trading setups (opening-range breakout, high-of-day breakout, VWAP reclaim) with relative-volume, stop-width and daily-cap guards, then report, optionally send Telegram alerts, and backtest the same rules on history. Data from Interactive Brokers (TWS / IB Gateway, read-only) or free Yahoo data. Alert only; never places orders.
 {: .fs-6 .fw-300 }
 
 <span class="badge badge-free">No API</span>
@@ -99,11 +99,14 @@ python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
 
 **References:**
 
+- `skills/intraday-momentum-scanner/references/backtest.md`
 - `skills/intraday-momentum-scanner/references/ibkr-setup.md`
 - `skills/intraday-momentum-scanner/references/setup-rules.md`
 
 **Scripts:**
 
+- `skills/intraday-momentum-scanner/scripts/backtest_scanner.py`
+- `skills/intraday-momentum-scanner/scripts/ims_backtest.py`
 - `skills/intraday-momentum-scanner/scripts/ims_core.py`
 - `skills/intraday-momentum-scanner/scripts/ims_gate.py`
 - `skills/intraday-momentum-scanner/scripts/ims_notify.py`

@@ -46,5 +46,5 @@
 - Only the latest completed bar is evaluated. If the scanner is offline when a cross happens, that event is not recovered.
 - The reference price is the bar close, not an executable quote. Fills, spreads and slippage are not modeled.
 - The market gate is coarse: the morning posture is read once per run, and the SPY filter only checks price against VWAP.
-- The rules have not been validated statistically. Paper-trade them and use `backtest-expert` before risking money.
+- The rules have not been validated statistically. Run `scripts/backtest_scanner.py` and paper-trade them before risking money.
 - Long setups only.

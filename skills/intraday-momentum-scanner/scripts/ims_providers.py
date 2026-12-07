@@ -61,6 +61,9 @@ class FixtureProvider:
     def fetch(self, symbols: list[str], now: datetime) -> dict:
         return {s: self.data[s] for s in symbols if s in self.data}
 
+    def fetch_history(self, symbols: list[str], days: int) -> dict:
+        return self.fetch(symbols, datetime.now(ET))
+
 
 def _frame_to_bars(frame, daily: bool) -> list[dict]:
     bars = []
@@ -138,6 +141,20 @@ class YFinanceProvider:
             out[sym] = {"daily": _frame_to_bars(d, True), "intraday": _frame_to_bars(i, False)}
         return out
 
+    def fetch_history(self, symbols: list[str], days: int) -> dict:
+        """Yahoo serves 5-minute bars for the last 60 days only."""
+        daily = self._download(symbols, period="2y", interval="1d")
+        intra = self._download(symbols, period=f"{min(days, 59)}d", interval="5m", prepost=False)
+        out = {}
+        for sym in symbols:
+            d = self._pick(daily, sym, hasattr(daily.columns, "levels"))
+            i = self._pick(intra, sym, hasattr(intra.columns, "levels"))
+            if d is None or i is None:
+                print(f"warning: no yfinance history for {sym}", file=sys.stderr)
+                continue
+            out[sym] = {"daily": _frame_to_bars(d, True), "intraday": _frame_to_bars(i, False)}
+        return out
+
 
 class IBKRProvider:
     """Interactive Brokers historical bars through a running TWS or IB Gateway.
@@ -169,10 +186,10 @@ class IBKRProvider:
             self._contracts[sym] = qualified[0] if qualified else None
         return self._contracts[sym]
 
-    def _bars(self, contract, duration: str, size: str) -> list:
+    def _bars(self, contract, duration: str, size: str, end="") -> list:
         return self.ib.reqHistoricalData(
             contract,
-            endDateTime="",
+            endDateTime=end,
             durationStr=duration,
             barSizeSetting=size,
             whatToShow="TRADES",
@@ -215,6 +232,46 @@ class IBKRProvider:
                 for b in self._bars(contract, "1 D", "5 mins")
             ]
             out[sym] = {"daily": self._daily_cache[key], "intraday": intraday}
+        return out
+
+    def fetch_history(self, symbols: list[str], days: int, chunk_days: int = 5) -> dict:
+        """Request 5-minute bars in one-week chunks, newest first, to respect IBKR limits."""
+        out = {}
+        for sym in symbols:
+            contract = self._contract(sym)
+            if contract is None:
+                print(f"warning: IBKR could not resolve {sym}", file=sys.stderr)
+                continue
+            daily = [
+                {
+                    "d": b.date if not isinstance(b.date, datetime) else b.date.date(),
+                    "o": b.open, "h": b.high, "l": b.low, "c": b.close, "v": float(b.volume),
+                }
+                for b in self._bars(contract, "2 Y", "1 day")
+            ]  # fmt: skip
+            intraday: dict = {}
+            end = ""
+            remaining = days
+            while remaining > 0:
+                n = min(chunk_days, remaining)
+                chunk = self._bars(contract, f"{n} D", "5 mins", end=end)
+                if not chunk:
+                    break
+                for b in chunk:
+                    t = b.date.astimezone(ET)
+                    intraday[t] = {
+                        "t": t,
+                        "o": b.open,
+                        "h": b.high,
+                        "l": b.low,
+                        "c": b.close,
+                        "v": float(b.volume),
+                    }
+                end = min(b.date for b in chunk)
+                remaining -= n
+                self.ib.sleep(1)
+            out[sym] = {"daily": daily, "intraday": [intraday[k] for k in sorted(intraday)]}
+            print(f"  {sym}: {len(intraday)} bars", file=sys.stderr)
         return out
 
     def close(self) -> None:
