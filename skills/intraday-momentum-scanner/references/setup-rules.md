@@ -45,6 +45,6 @@
 - RVOL uses a linear time fraction. Volume is heavier at the open and close, so early RVOL is overstated and midday RVOL understated. Raise `--min-rvol` for the first hour if alerts are too frequent.
 - Only the latest completed bar is evaluated. If the scanner is offline when a cross happens, that event is not recovered.
 - The reference price is the bar close, not an executable quote. Fills, spreads and slippage are not modeled.
-- No market-regime gate. Run `market-breadth-analyzer` / `exposure-coach` before the open and reduce `--max-alerts` on weak days.
+- The market gate is coarse: the morning posture is read once per run, and the SPY filter only checks price against VWAP.
 - The rules have not been validated statistically. Paper-trade them and use `backtest-expert` before risking money.
 - Long setups only.

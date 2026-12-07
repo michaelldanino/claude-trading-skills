@@ -17,6 +17,7 @@ Scan a US stock watchlist on completed 5-minute bars for long day-trading setups
 
 <span class="badge badge-free">No API</span>
 
+[Download Skill Package (.skill)](https://github.com/tradermonty/claude-trading-skills/raw/main/skill-packages/intraday-momentum-scanner.skill){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [View Source on GitHub](https://github.com/tradermonty/claude-trading-skills/tree/main/skills/intraday-momentum-scanner){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 <details open markdown="block">
@@ -64,23 +65,25 @@ python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
 
 ## 5. Workflow
 
-1. Build a watchlist file (one ticker per line). Start from `assets/watchlist_example.txt` or from a morning screener's candidates. Keep it to liquid names; 20-60 symbols is a practical size.
-2. Run one scan to verify connectivity, from the repository root:
+1. Before the open, run `market-breadth-analyzer`, `uptrend-analyzer` and `exposure-coach` (the `market-regime-daily` workflow) so a fresh `reports/exposure_posture_*.json` exists. Pass `--posture auto` to let it tighten or block the day's alerts.
+2. Build a watchlist file (one ticker per line). Start from `assets/watchlist_example.txt` or from a morning screener's candidates. Keep it to liquid names; 20-60 symbols is a practical size.
+3. Run one scan to verify connectivity, from the repository root:
 
    ```bash
    python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
      --watchlist skills/intraday-momentum-scanner/assets/watchlist_example.txt
    ```
 
-3. Run during the session in loop mode. It waits for the opening range, scans every `--interval` seconds and exits at the close:
+4. Run during the session in loop mode. It waits for the opening range, scans every `--interval` seconds and exits at the close:
 
    ```bash
    python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
      --provider ibkr --ibkr-port 7497 --watchlist my_watchlist.txt \
-     --loop --telegram --lang he --account-size 25000 --risk-pct 0.5
+     --loop --telegram --lang he --account-size 25000 --risk-pct 0.5 \
+     --posture auto --market-filter SPY
    ```
 
-4. Replay offline with a fixture to inspect rule behavior:
+5. Replay offline with a fixture to inspect rule behavior:
 
    ```bash
    python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
@@ -88,7 +91,7 @@ python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
      --now 2026-12-07T09:55:30-05:00
    ```
 
-5. Treat each alert as a prompt to look, not a trade. Check the live quote and spread, confirm the setup on the chart, and size with `position-sizer` if a different risk model is wanted. Log taken trades in `trader-memory-core`.
+6. Treat each alert as a prompt to look, not a trade. Check the live quote and spread, confirm the setup on the chart, and size with `position-sizer` if a different risk model is wanted. Log taken trades in `trader-memory-core`.
 
 ---
 
@@ -102,6 +105,7 @@ python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
 **Scripts:**
 
 - `skills/intraday-momentum-scanner/scripts/ims_core.py`
+- `skills/intraday-momentum-scanner/scripts/ims_gate.py`
 - `skills/intraday-momentum-scanner/scripts/ims_notify.py`
 - `skills/intraday-momentum-scanner/scripts/ims_providers.py`
 - `skills/intraday-momentum-scanner/scripts/ims_state.py`

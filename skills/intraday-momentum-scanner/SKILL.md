@@ -26,23 +26,25 @@ Do not use it to execute trades, for short setups, or for pre/post-market sessio
 
 ## Workflow
 
-1. Build a watchlist file (one ticker per line). Start from `assets/watchlist_example.txt` or from a morning screener's candidates. Keep it to liquid names; 20-60 symbols is a practical size.
-2. Run one scan to verify connectivity, from the repository root:
+1. Before the open, run `market-breadth-analyzer`, `uptrend-analyzer` and `exposure-coach` (the `market-regime-daily` workflow) so a fresh `reports/exposure_posture_*.json` exists. Pass `--posture auto` to let it tighten or block the day's alerts.
+2. Build a watchlist file (one ticker per line). Start from `assets/watchlist_example.txt` or from a morning screener's candidates. Keep it to liquid names; 20-60 symbols is a practical size.
+3. Run one scan to verify connectivity, from the repository root:
 
    ```bash
    python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
      --watchlist skills/intraday-momentum-scanner/assets/watchlist_example.txt
    ```
 
-3. Run during the session in loop mode. It waits for the opening range, scans every `--interval` seconds and exits at the close:
+4. Run during the session in loop mode. It waits for the opening range, scans every `--interval` seconds and exits at the close:
 
    ```bash
    python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
      --provider ibkr --ibkr-port 7497 --watchlist my_watchlist.txt \
-     --loop --telegram --lang he --account-size 25000 --risk-pct 0.5
+     --loop --telegram --lang he --account-size 25000 --risk-pct 0.5 \
+     --posture auto --market-filter SPY
    ```
 
-4. Replay offline with a fixture to inspect rule behavior:
+5. Replay offline with a fixture to inspect rule behavior:
 
    ```bash
    python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
@@ -50,7 +52,7 @@ Do not use it to execute trades, for short setups, or for pre/post-market sessio
      --now 2026-12-07T09:55:30-05:00
    ```
 
-5. Treat each alert as a prompt to look, not a trade. Check the live quote and spread, confirm the setup on the chart, and size with `position-sizer` if a different risk model is wanted. Log taken trades in `trader-memory-core`.
+6. Treat each alert as a prompt to look, not a trade. Check the live quote and spread, confirm the setup on the chart, and size with `position-sizer` if a different risk model is wanted. Log taken trades in `trader-memory-core`.
 
 ## Setup Rules
 
@@ -63,6 +65,12 @@ Read [setup rules](references/setup-rules.md) for exact definitions. In short, a
 | `vwap_reclaim` | Close crosses from below to above VWAP while green on the day | Lowest low of the last 3 bars |
 
 ## Risk Guards
+
+- **Market posture (`--posture PATH|auto`)**, read once at start from `exposure-coach`:
+  `NEW_ENTRY_ALLOWED` keeps limits (alert cap halved when the exposure ceiling is below 50%);
+  `REDUCE_ONLY` caps alerts at 3, raises the RVOL floor to 2.0 and halves `--risk-pct`;
+  `CASH_PRIORITY` suppresses every alert. A posture older than `--posture-max-age-days` (default 4) is ignored with a warning.
+- **Intraday market filter (`--market-filter SPY`)**: suppress alerts while the symbol's last completed bar is below its session VWAP, or when its data is missing or stale.
 
 - `--max-alerts` (default 10) per day and `--max-per-symbol` (default 2); each symbol/setup alerts once per day.
 - No new alerts after `--no-new-after` (default 15:30 ET).

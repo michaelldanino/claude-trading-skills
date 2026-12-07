@@ -294,3 +294,17 @@ def evaluate_symbol(
     if not signals:
         return _result(symbol, "rejected", "; ".join(rejections), metrics=metrics)
     return _result(symbol, "signal", signals=signals, metrics=metrics)
+
+
+def market_above_vwap(
+    daily: list[dict], intraday: list[dict], now: datetime, cfg: ScannerConfig
+) -> bool | None:
+    """True/False when the index proxy's last completed bar closed above/below VWAP; None if no data."""
+    now = to_et(now)
+    bars = completed_bars(session_bars(intraday, now.date()), now, cfg.bar_minutes)
+    if not bars:
+        return None
+    last_end = bars[-1]["t"] + timedelta(minutes=cfg.bar_minutes)
+    if now - last_end > timedelta(minutes=cfg.stale_minutes):
+        return None
+    return bars[-1]["c"] > running_vwap(bars)[-1]

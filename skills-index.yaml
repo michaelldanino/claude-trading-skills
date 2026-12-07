@@ -2566,10 +2566,15 @@ skills:
     type: local_file
     requirement: optional
     note: Offline fixture replay (--provider fixture --now)
+  - id: exposure_posture_json
+    type: local_file
+    requirement: recommended
+    note: Morning exposure-coach posture JSON (--posture auto) tightens or blocks the day's alerts
   inputs:
   - watchlist
   - intraday_5m_bars
   - daily_bars
+  - exposure_posture_json
   outputs:
   - intraday_alerts_json
   - intraday_alerts_markdown

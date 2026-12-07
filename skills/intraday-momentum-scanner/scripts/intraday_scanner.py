@@ -36,7 +36,9 @@ from ims_core import (  # noqa: E402
     SETUPS,
     ScannerConfig,
     evaluate_symbol,
+    market_above_vwap,
 )
+from ims_gate import GateError, gate_limits, load_posture, resolve_posture_path  # noqa: E402
 from ims_notify import format_alert, send_telegram  # noqa: E402
 from ims_providers import (  # noqa: E402
     FixtureProvider,
@@ -85,6 +87,16 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--max-per-symbol", type=int, default=2, help="max alerts per symbol per day")
     p.add_argument(
         "--no-new-after", default="15:30", help="ET time after which no new alerts are sent"
+    )
+    p.add_argument(
+        "--posture",
+        help="exposure-coach posture JSON, or 'auto' for the newest reports/exposure_posture_*.json",
+    )
+    p.add_argument("--posture-max-age-days", type=int, default=4)
+    p.add_argument(
+        "--market-filter",
+        metavar="SYMBOL",
+        help="suppress alerts while SYMBOL (e.g. SPY) is below its session VWAP",
     )
     p.add_argument("--state-dir", default="state/intraday_scanner")
     p.add_argument("--output-dir", default="reports")
@@ -177,8 +189,21 @@ def write_reports(output_dir: Path, now: datetime, scan: dict) -> None:
     )
 
 
+def market_block_reason(args, data, cfg, now: datetime) -> str | None:
+    sym = args.market_filter
+    if not sym:
+        return None
+    if sym not in data:
+        return f"market filter: {sym} data unavailable"
+    state = market_above_vwap(data[sym]["daily"], data[sym]["intraday"], now, cfg)
+    if state is None:
+        return f"market filter: {sym} data unavailable"
+    return None if state else f"market filter: {sym} below VWAP"
+
+
 def scan_once(args, provider, cfg, symbols, now: datetime) -> dict:
-    data = provider.fetch(symbols, now)
+    fetch_list = symbols + [args.market_filter] if args.market_filter else symbols
+    data = provider.fetch(list(dict.fromkeys(fetch_list)), now)
     results = []
     for sym in symbols:
         if sym not in data:
@@ -194,10 +219,19 @@ def scan_once(args, provider, cfg, symbols, now: datetime) -> dict:
         results.append(evaluate_symbol(sym, data[sym]["daily"], data[sym]["intraday"], now, cfg))
 
     signals = [s for r in results for s in r["signals"]]
-    ledger = AlertLedger(Path(args.state_dir), now.date())
-    cutoff = time.fromisoformat(args.no_new_after)
-    admitted, suppressed = ledger.admit(signals, now, args.max_alerts, args.max_per_symbol, cutoff)
-    ledger.save()
+    gate = getattr(args, "gate", None) or gate_limits(
+        None, args.max_alerts, cfg.min_rvol, cfg.risk_pct
+    )
+    block = gate["block_reason"] or market_block_reason(args, data, cfg, now)
+    if block:
+        admitted, suppressed = [], [{**s, "suppressed_reason": block} for s in signals]
+    else:
+        ledger = AlertLedger(Path(args.state_dir), now.date())
+        cutoff = time.fromisoformat(args.no_new_after)
+        admitted, suppressed = ledger.admit(
+            signals, now, gate["max_alerts"], args.max_per_symbol, cutoff
+        )
+        ledger.save()
 
     delivery_errors = []
     if args.telegram and admitted:
@@ -218,6 +252,8 @@ def scan_once(args, provider, cfg, symbols, now: datetime) -> dict:
         "alerts": admitted,
         "suppressed": suppressed,
         "delivery_errors": delivery_errors,
+        "gate": gate,
+        "market_filter": args.market_filter,
         "results": [{k: r[k] for k in ("symbol", "status", "reason")} for r in results],
     }
     write_reports(Path(args.output_dir), now, scan)
@@ -276,6 +312,28 @@ def main(argv=None) -> int:
     ):
         print("Error: --telegram needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID", file=sys.stderr)
         return 1
+
+    try:
+        start = datetime.fromisoformat(args.now).astimezone(ET) if args.now else datetime.now(ET)
+        posture_path = resolve_posture_path(args.posture, Path(args.output_dir))
+        if args.posture == "auto" and posture_path is None:
+            print("warning: --posture auto found no exposure_posture_*.json", file=sys.stderr)
+        posture = (
+            load_posture(posture_path, start, args.posture_max_age_days) if posture_path else None
+        )
+    except (GateError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    args.gate = gate_limits(posture, args.max_alerts, cfg.min_rvol, cfg.risk_pct)
+    if args.gate["mode"] == "stale_ignored":
+        print(f"warning: posture {posture['generated_at']} is stale; ignored", file=sys.stderr)
+    cfg.min_rvol, cfg.risk_pct = args.gate["min_rvol"], args.gate["risk_pct"]
+    if posture:
+        print(
+            f"Market posture {args.gate['recommendation']} ({args.gate['mode']}): "
+            f"max alerts {args.gate['max_alerts']}, min RVOL {cfg.min_rvol}, risk {cfg.risk_pct}%",
+            file=sys.stderr,
+        )
 
     try:
         provider = make_provider(args)
