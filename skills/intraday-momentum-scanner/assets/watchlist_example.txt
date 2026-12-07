@@ -1,0 +1,32 @@
+# Example watchlist: liquid US large caps and ETFs. One ticker per line.
+# Replace with your own list, or paste tickers from a morning screener run.
+SPY
+QQQ
+IWM
+AAPL
+MSFT
+NVDA
+AMZN
+META
+GOOGL
+TSLA
+AMD
+AVGO
+NFLX
+CRM
+ORCL
+PLTR
+COIN
+MU
+SMCI
+UBER
+SHOP
+JPM
+BAC
+XOM
+LLY
+UNH
+COST
+WMT
+BA
+DIS

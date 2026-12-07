@@ -261,6 +261,7 @@ The table below is **auto-generated** from `skills-index.yaml` by `scripts/gener
 | **Futures Position Sizer** | ❌ Not used | ❌ Not used | ❌ Not used | Pure calculation; consumes contrarian-setup-gate's READY_FOR_PLAN report or explicit direction/entry/stop flags; works offline |
 | **IBD Distribution Day Monitor** | ✅ Required | ❌ Not used | ❌ Not used | Financial Modeling Prep API; SPY works on a Basic key, but QQQ history can be refused (HTTP 402/403) and needs a paid FMP plan |
 | **Institutional Flow Tracker** | ✅ Required | ❌ Not used | ❌ Not used | Financial Modeling Prep API; 13F institutional-ownership data needs a paid FMP plan and is empty on a Basic key |
+| **Intraday Momentum Scanner** | ❌ Not used | ❌ Not used | ❌ Not used | Interactive Brokers TWS / IB Gateway historical bars via ib_async, read-only connection; needs a US equities market-data subscription; Free unofficial Yahoo data via yfinance (default provider); may be delayed, for testing and paper monitoring; Telegram Bot API alerts with TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; Offline fixture replay (--provider fixture --now) |
 | **Kanchi Dividend Review Monitor** | 🟡 Optional (Recommended) | ❌ Not used | ❌ Not used | Dividend / price monitoring via FMP |
 | **Kanchi Dividend SOP** | 🟡 Optional (Recommended) | ❌ Not used | ❌ Not used | US dividend stock data via FMP |
 | **Kanchi Dividend US Tax Accounting** | ❌ Not used | ❌ Not used | ❌ Not used | US tax workflow guidance; pure calculation |

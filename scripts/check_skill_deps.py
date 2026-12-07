@@ -102,6 +102,7 @@ IMPORT_TO_DIST = {
     "requests": "requests",
     "curl_cffi": "curl-cffi",
     "yfinance": "yfinance",
+    "ib_async": "ib_async",
     "pandas": "pandas",
     "numpy": "numpy",
     "scipy": "scipy",
@@ -130,6 +131,7 @@ EXTRA_DIST_REQUIRED: dict[str, dict[str, str]] = {
 # hard errors in the offline declaration check).
 INTEGRATION_TO_DIST = {
     "yfinance": "yfinance",
+    "ib_async": "ib_async",
 }
 
 # Dynamic-import call shapes that are reported as warnings. Entries are

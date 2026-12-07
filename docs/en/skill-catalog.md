@@ -10,7 +10,7 @@ permalink: /en/skill-catalog/
 # Skill Catalog
 {: .no_toc }
 
-A comprehensive catalog of all 77 Claude Trading Skills organized by category. Badge indicators show API requirements at a glance.
+A comprehensive catalog of all 78 Claude Trading Skills organized by category. Badge indicators show API requirements at a glance.
 {: .fs-6 .fw-300 }
 
 > Use English skill names ("CANSLIM", "VCP", "FinViz", etc.) for best search results on this page.
@@ -76,6 +76,7 @@ A comprehensive catalog of all 77 Claude Trading Skills organized by category. B
 | `fxmacrodata-calendar` | `standalone` | Fetches official macro calendar data directly for event-risk planning. |
 | `ibd-distribution-day-monitor` | `standalone` | Runs an independent distribution-day risk assessment for QQQ or SPY. |
 | `institutional-flow-tracker` | `standalone` | Produces an independent institutional ownership and flow assessment on demand. |
+| `intraday-momentum-scanner` | `standalone` | Alert-only intraday watchlist monitor; connects to IBKR read-only and never submits orders, so it is not a workflow step. |
 | `kanchi-dividend-review-monitor` | `workflow_step` | — |
 | `kanchi-dividend-sop` | `workflow_step` | — |
 | `kanchi-dividend-us-tax-accounting` | `workflow_step` | — |
@@ -201,6 +202,7 @@ A comprehensive catalog of all 77 Claude Trading Skills organized by category. B
 | **[Volatility Target Sizer]({{ '/en/skills/volatility-target-sizer/' | relative_url }})** | Volatility-targeted holding weight and trade quantity from a user-supplied price CSV, with a user-chosen cap, no-trade band, optional trend multiplier, and a fixed-weight portfolio mode. Sizing arithmetic only; every parameter is a user input. Pure local calculation | <span class="badge badge-free">No API</span> |
 | **[Breakout Trade Planner]({{ '/en/skills/breakout-trade-planner/' | relative_url }})** | Generates Minervini-style breakout trade plans from VCP screener output. Worst-case entry Gate, stop-limit bracket templates (pre_place / post_confirm), portfolio heat management | <span class="badge badge-free">No API</span> |
 | **[VCP Intraday Entry]({{ '/en/skills/vcp-intraday-entry/' | relative_url }})** | Checks a frozen daily VCP plan against completed US 5-minute bars and same-slot relative volume (close above pivot, upper 40% of range, RVOL >= 1.5x). Offline signal, replay and alert-only live modes; never submits orders. Beta | <span class="badge badge-free">No API</span> |
+| **[Intraday Momentum Scanner]({{ '/en/skills/intraday-momentum-scanner/' | relative_url }})** | Scans a US watchlist on completed 5-minute bars for opening-range, high-of-day and VWAP-reclaim long setups with RVOL, stop-width (ATR) and daily-cap guards. Writes a daily report and optional Telegram alerts (English/Hebrew). Data from IBKR TWS/IB Gateway (read-only) or free Yahoo data; never submits orders. Experimental | <span class="badge badge-free">No API</span> <span class="badge badge-optional">IBKR Recommended</span> |
 | **[Parabolic Short Trade Planner]({{ '/en/skills/parabolic-short-trade-planner/' | relative_url }})** | Daily Parabolic Short screener (5-factor weighted score) plus pre-market plan generator that emits three conditional triggers per candidate (5-min ORL break, first red 5-min, VWAP fail). Alpaca ETB-only short check via `requests` (no SDK), SEC Rule 201 SSR tracker, blocking vs advisory manual confirmation reasons | <span class="badge badge-api">FMP Required</span> <span class="badge badge-optional">Alpaca Optional</span> |
 | **[Exposure Coach]({{ '/en/skills/exposure-coach/' | relative_url }})** | Synthesizes outputs from breadth, regime, top-risk, and flow skills into a one-page Market Posture summary with net exposure ceiling (0-100%), growth-vs-value bias, and NEW_ENTRY_ALLOWED / REDUCE_ONLY / CASH_PRIORITY recommendation | <span class="badge badge-free">No API</span> |
 | **[US Stock Analysis]({{ '/en/skills/us-stock-analysis/' | relative_url }})** | Comprehensive US equity research: fundamentals, technicals, peer comparisons, and structured investment memos with bull/bear cases | <span class="badge badge-free">No API</span> |
@@ -389,5 +391,6 @@ A comprehensive catalog of all 77 Claude Trading Skills organized by category. B
 | Volatility Target Sizer | -- | -- | -- |
 | Weekly Performance Digest | -- | -- | -- |
 | Exit Manager | -- | -- | -- |
+| Intraday Momentum Scanner | -- | -- | -- |
 
 "--" means not required. "Required" means the skill cannot run without that provider; "Recommended" means the provider is the preferred path but a fallback exists; "Optional" means it only enhances functionality.

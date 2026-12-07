@@ -1,0 +1,2 @@
+yfinance>=0.2.54  # optional: free Yahoo data provider (default --provider yfinance)
+ib_async>=1.0  # optional: Interactive Brokers provider (--provider ibkr)

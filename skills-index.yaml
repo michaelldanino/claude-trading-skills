@@ -2539,3 +2539,39 @@ skills:
   - final_research_report_json_and_markdown
   - self_contained_audit_bundle
   workflows: []
+- id: intraday-momentum-scanner
+  display_name: Intraday Momentum Scanner
+  category: advanced-satellite
+  status: experimental
+  operational_role:
+    type: standalone
+    rationale: Alert-only intraday watchlist monitor; connects to IBKR read-only and never submits orders, so it is not a workflow step.
+  summary: Scan a US watchlist on completed 5-minute bars for opening-range, high-of-day and VWAP-reclaim long setups with RVOL, stop-width and daily-cap guards; report and optionally alert via Telegram. Never places orders.
+  timeframe: event-driven
+  difficulty: advanced
+  integrations:
+  - id: ibkr
+    type: broker
+    requirement: recommended
+    note: Interactive Brokers TWS / IB Gateway historical bars via ib_async, read-only connection; needs a US equities market-data subscription
+  - id: yfinance
+    type: market_data
+    requirement: optional
+    note: Free unofficial Yahoo data via yfinance (default provider); may be delayed, for testing and paper monitoring
+  - id: telegram
+    type: web
+    requirement: optional
+    note: Telegram Bot API alerts with TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
+  - id: snapshot_json
+    type: local_file
+    requirement: optional
+    note: Offline fixture replay (--provider fixture --now)
+  inputs:
+  - watchlist
+  - intraday_5m_bars
+  - daily_bars
+  outputs:
+  - intraday_alerts_json
+  - intraday_alerts_markdown
+  - telegram_alerts
+  workflows: []
