@@ -1,0 +1,42 @@
+{
+  "_note": "Illustrative rule shapes only, not any firm's current terms. Firms change targets, drawdown types and fees often: copy the current numbers from your firm's rules page and pass them as flags.",
+  "example-50k-eod": {
+    "account_size": 50000,
+    "profit_target": 3000,
+    "max_drawdown": 2000,
+    "drawdown_mode": "eod_trailing",
+    "trail_stop_offset": 0,
+    "daily_loss_limit": null,
+    "daily_loss_action": "stop_day",
+    "consistency_pct": 50,
+    "min_days": 2,
+    "max_days": 60,
+    "fee": 50
+  },
+  "example-50k-intraday": {
+    "account_size": 50000,
+    "profit_target": 3000,
+    "max_drawdown": 2500,
+    "drawdown_mode": "intraday_trailing",
+    "trail_stop_offset": 100,
+    "daily_loss_limit": null,
+    "daily_loss_action": "stop_day",
+    "consistency_pct": null,
+    "min_days": 1,
+    "max_days": 60,
+    "fee": 40
+  },
+  "example-50k-static-dll": {
+    "account_size": 50000,
+    "profit_target": 3000,
+    "max_drawdown": 2000,
+    "drawdown_mode": "static",
+    "trail_stop_offset": 0,
+    "daily_loss_limit": 1000,
+    "daily_loss_action": "fail",
+    "consistency_pct": null,
+    "min_days": 5,
+    "max_days": 60,
+    "fee": 100
+  }
+}

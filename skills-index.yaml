@@ -2539,6 +2539,28 @@ skills:
   - final_research_report_json_and_markdown
   - self_contained_audit_bundle
   workflows: []
+- id: prop-challenge-simulator
+  display_name: Prop Challenge Simulator
+  category: trade-memory
+  status: experimental
+  operational_role:
+    type: standalone
+    rationale: Offline practice journal and evaluation-odds calculator; it has no workflow handoffs and never connects to a broker or prop firm.
+  summary: Estimate the odds of passing a futures prop-firm evaluation with a Monte Carlo replay of assumed or journaled R multiples under the firm's drawdown, daily-loss, consistency and day rules, compare position sizes, and keep a futures practice journal with per-setup expectancy after commission.
+  timeframe: event-driven
+  difficulty: intermediate
+  integrations:
+  - id: local_calculation
+    type: calculation
+    requirement: not_required
+    note: Pure calculation on a local CSV futures journal or assumed win rate and payoff; works offline
+  inputs:
+  - futures_trade_journal_csv
+  - prop_evaluation_rules
+  outputs:
+  - prop_challenge_simulation_report
+  - futures_journal_summary
+  workflows: []
 - id: intraday-momentum-scanner
   display_name: Intraday Momentum Scanner
   category: advanced-satellite
