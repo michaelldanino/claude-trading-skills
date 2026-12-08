@@ -101,6 +101,7 @@ python3 skills/intraday-momentum-scanner/scripts/intraday_scanner.py \
 
 - `skills/intraday-momentum-scanner/references/backtest.md`
 - `skills/intraday-momentum-scanner/references/ibkr-setup.md`
+- `skills/intraday-momentum-scanner/references/research-log.md`
 - `skills/intraday-momentum-scanner/references/setup-rules.md`
 
 **Scripts:**

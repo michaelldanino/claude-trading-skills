@@ -65,6 +65,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--max-alerts", type=int, default=10)
     p.add_argument("--max-per-symbol", type=int, default=2)
     p.add_argument("--no-new-after", default="15:30")
+    p.add_argument("--no-new-before", help="ET time before which signals are ignored (e.g. 10:00)")
     p.add_argument("--market-filter", metavar="SYMBOL")
     p.add_argument("--min-trades", type=int, default=30)
     p.add_argument("--output-dir", default="reports")
@@ -95,7 +96,7 @@ def write_report(out_dir: Path, result: dict) -> tuple[Path, Path]:
     stamp = f"{result['first_session']}_{result['last_session']}"
     json_path = out_dir / f"intraday_backtest_{stamp}.json"
     md_path = out_dir / f"intraday_backtest_{stamp}.md"
-    json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    json_path.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
 
     s = result["summary"]
     head = "| Group | Trades | Win rate | Avg win R | Avg loss R | Expectancy R | Total R | PF | Max DD R |"
@@ -148,6 +149,7 @@ def main(argv=None) -> int:
         if set(setups) - set(SETUPS):
             raise ValueError(f"unknown setups: {set(setups) - set(SETUPS)}")
         cutoff = time.fromisoformat(args.no_new_after)
+        start_time = time.fromisoformat(args.no_new_before) if args.no_new_before else None
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -171,6 +173,7 @@ def main(argv=None) -> int:
         max_alerts=args.max_alerts,
         max_per_symbol=args.max_per_symbol,
         no_new_after=cutoff,
+        no_new_before=start_time,
     )
     try:
         if args.provider == "fixture":

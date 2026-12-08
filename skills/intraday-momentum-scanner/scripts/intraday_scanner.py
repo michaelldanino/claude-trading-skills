@@ -98,6 +98,7 @@ def parse_args(argv=None) -> argparse.Namespace:
         metavar="SYMBOL",
         help="suppress alerts while SYMBOL (e.g. SPY) is below its session VWAP",
     )
+    p.add_argument("--no-new-before", help="ET time before which no alerts are sent (e.g. 10:00)")
     p.add_argument("--state-dir", default="state/intraday_scanner")
     p.add_argument("--output-dir", default="reports")
     p.add_argument(
@@ -229,7 +230,12 @@ def scan_once(args, provider, cfg, symbols, now: datetime) -> dict:
         ledger = AlertLedger(Path(args.state_dir), now.date())
         cutoff = time.fromisoformat(args.no_new_after)
         admitted, suppressed = ledger.admit(
-            signals, now, gate["max_alerts"], args.max_per_symbol, cutoff
+            signals,
+            now,
+            gate["max_alerts"],
+            args.max_per_symbol,
+            cutoff,
+            time.fromisoformat(args.no_new_before) if args.no_new_before else None,
         )
         ledger.save()
 
@@ -301,6 +307,8 @@ def main(argv=None) -> int:
         symbols = load_symbols(args)
         cfg = build_config(args)
         time.fromisoformat(args.no_new_after)
+        if args.no_new_before:
+            time.fromisoformat(args.no_new_before)
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

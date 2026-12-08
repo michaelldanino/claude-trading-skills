@@ -26,6 +26,7 @@ class AlertLedger:
         max_alerts: int,
         max_per_symbol: int,
         no_new_after: time,
+        no_new_before: time | None = None,
     ) -> tuple[list[dict], list[dict]]:
         """Split signals into (admitted, suppressed). Admitted ones are recorded."""
         admitted, suppressed = [], []
@@ -36,7 +37,9 @@ class AlertLedger:
         for s in sorted(signals, key=lambda s: -s["rvol"]):
             key = f"{s['symbol']}:{s['setup']}"
             reason = None
-            if now.time() >= no_new_after:
+            if no_new_before and now.time() < no_new_before:
+                reason = f"before no-new-alerts start {no_new_before.strftime('%H:%M')} ET"
+            elif now.time() >= no_new_after:
                 reason = f"after no-new-alerts cutoff {no_new_after.strftime('%H:%M')} ET"
             elif key in seen:
                 reason = "already alerted today"

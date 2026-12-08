@@ -32,6 +32,7 @@ class TradeModel:
     max_alerts: int = 10
     max_per_symbol: int = 2
     no_new_after: time = time(15, 30)
+    no_new_before: time | None = None
 
 
 def group_sessions(intraday: list[dict]) -> dict[date, list[dict]]:
@@ -116,7 +117,10 @@ def replay(
         seen: set[str] = set()
         for now, sig, after in sorted(day_signals, key=lambda x: (x[0], -x[1]["rvol"])):
             key = f"{sig['symbol']}:{sig['setup']}"
-            if now.astimezone(ET).time() >= model.no_new_after or key in seen:
+            t = now.astimezone(ET).time()
+            if t >= model.no_new_after or key in seen:
+                continue
+            if model.no_new_before and t < model.no_new_before:
                 continue
             if alerts >= model.max_alerts or per_symbol[sig["symbol"]] >= model.max_per_symbol:
                 continue

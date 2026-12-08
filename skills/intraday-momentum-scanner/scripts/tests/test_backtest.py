@@ -131,6 +131,11 @@ def test_cli_fixture_backtest(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "2 trades" in out and "INSUFFICIENT_SAMPLE" in out
     md = (tmp_path / "r" / "intraday_backtest_2026-12-07_2026-12-07.md").read_text()
+    # Date-range flags must not break the JSON report.
+    assert backtest_scanner.main(
+        ["--provider", "fixture", "--fixture", str(fx), "--symbols", "AAA", "--output-dir", str(tmp_path / "r2"),
+         "--start", "2026-12-07", "--end", "2026-12-07"]
+    ) == 0  # fmt: skip
     assert "| All | 2 | 100.0% |" in md
 
 
@@ -143,3 +148,12 @@ def test_cli_backtest_errors(tmp_path, capsys):
         == 1
     )
     assert "Error" in capsys.readouterr().err
+
+
+def test_replay_no_new_before():
+    from datetime import time
+
+    data = {"AAA": {"daily": daily_bars(), "intraday": _winning_day()}}
+    trades = replay(data, ScannerConfig(), TradeModel(no_new_before=time(10, 0)))
+    # The 09:50 ORB (known at 09:55) is skipped; the 09:55 HOD bar completes at 10:00 and counts.
+    assert [t["setup"] for t in trades] == ["hod"]

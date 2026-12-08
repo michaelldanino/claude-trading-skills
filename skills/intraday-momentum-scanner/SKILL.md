@@ -87,6 +87,7 @@ Read [setup rules](references/setup-rules.md) for exact definitions. In short, a
 
 - `--max-alerts` (default 10) per day and `--max-per-symbol` (default 2); each symbol/setup alerts once per day.
 - No new alerts after `--no-new-after` (default 15:30 ET).
+- Optional `--no-new-before` (e.g. 10:00) to skip the opening volatility; available in the backtest too.
 - Stale data (latest completed bar older than 15 minutes) is reported, never alerted.
 - Price range and 20-day average volume filters (`--min-price`, `--max-price`, `--min-avg-volume`).
 
@@ -105,5 +106,6 @@ Exit codes: 0 success, 1 input or provider error, 2 missing optional dependency.
 - [Setup rules and limitations](references/setup-rules.md)
 - [IBKR and Telegram setup](references/ibkr-setup.md)
 - [Backtest model and limits](references/backtest.md)
+- [Research log](references/research-log.md) — past evaluations; read before changing rules
 - `scripts/intraday_scanner.py` — live CLI; `scripts/backtest_scanner.py` — historical replay; `scripts/ims_core.py` — pure rule engine
 - `assets/watchlist_example.txt` — starter watchlist

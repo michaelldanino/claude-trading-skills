@@ -163,3 +163,20 @@ def test_yfinance_frame_conversion():
     multi = pd.concat({"AAA": frame}, axis=1)
     assert YFinanceProvider._pick(multi, "AAA", True) is not None
     assert YFinanceProvider._pick(multi, "BBB", True) is None
+
+
+def test_ledger_no_new_before(tmp_path):
+    ledger = AlertLedger(tmp_path, at(9, 50).date())
+    admitted, suppressed = ledger.admit([_sig("A")], at(9, 55), 10, 2, time(15, 30), time(10, 0))
+    assert (
+        admitted == [] and "before no-new-alerts start 10:00" in suppressed[0]["suppressed_reason"]
+    )
+    admitted, _ = ledger.admit([_sig("A")], at(10, 5), 10, 2, time(15, 30), time(10, 0))
+    assert len(admitted) == 1
+
+
+def test_cli_no_new_before(tmp_path):
+    assert intraday_scanner.main(_args(tmp_path, "--no-new-before", "10:00")) == 0
+    report = json.loads((tmp_path / "reports" / "intraday_scanner_2026-12-07.json").read_text())
+    assert report["scans"][0]["alerts"] == []
+    assert intraday_scanner.main(_args(tmp_path, "--no-new-before", "bogus")) == 1
